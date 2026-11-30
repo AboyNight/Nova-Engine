@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-electron/
+release/
+build/
+*.log
+.vite/
+.DS_Store
+Thumbs.db
