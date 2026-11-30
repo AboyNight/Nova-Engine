@@ -23,7 +23,7 @@ Double-cliquez sur **`build.bat`**. Résultat dans `dist\` :
 npm install        # dépendances
 npm run build      # compile l'interface (Vite)
 npm start          # lance l'application Electron
-npm test           # 45 tests fonctionnels (géométrie, rig, animation, sérialisation)
+npm test           # tests : géométrie/rig/animation (45), rendu UI, parcours complets (33)
 npm run dist       # génère les exécutables Windows
 ```
 
@@ -87,7 +87,8 @@ NOVA_3D/
 │  ├─ animation/      Clés, interpolation, presets, moteur de pose
 │  ├─ io/             Sérialisation .nova, import/export GLB-glTF-OBJ-FBX
 │  └─ ui/             Interface React (barres, panneaux, timeline, tutoriel)
-├─ tests/             45 tests fonctionnels (npm test)
+├─ tests/             3 suites (npm test) : 45 tests fonctionnels, rendu UI sans viewport,
+│                     simulation complète des parcours (construction, personnage, animation, sauvegarde)
 ├─ scripts/           Génération icône + scène de démo
 ├─ demo/              demo-scene.nova (projet d'exemple à ouvrir dans le logiciel)
 ├─ resources/         Icônes (png + svg)

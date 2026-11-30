@@ -510,7 +510,7 @@ export function AnimationPanel({ m }: { m: Manager }): React.ReactElement {
             value={m.showWeights}
             onChange={(v) => {
               m.showWeights = v;
-              m.viewport.setInteraction(v ? 'paint' : 'select');
+              if (m.viewport) m.viewport.setInteraction(v ? 'paint' : 'select');
               m.rig.refreshWeightVisualization();
               m.notify();
             }}

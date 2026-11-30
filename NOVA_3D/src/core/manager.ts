@@ -233,6 +233,7 @@ export class Manager {
   }
 
   updateGizmo(): void {
+    if (!this.viewport) return;
     if (this.mode === 'animation') {
       if (this.selectedBone && this.boneObjects) {
         this.viewport.attachTransform(this.boneObjects.get(this.selectedBone) || null, 'rotate');
@@ -253,6 +254,7 @@ export class Manager {
 
   setTool(tool: BuildTool): void {
     this.tool = tool;
+    if (!this.viewport) { this.notify(); return; }
     const sculpting = this.mode === 'build' && this.buildTab === 'sculpter';
     this.viewport.setInteraction(
       tool === 'extrude' || tool === 'deleteFaces' ? 'extrude'
@@ -266,6 +268,7 @@ export class Manager {
 
   setTransformMode(m: 'translate' | 'rotate' | 'scale'): void {
     this.transformMode = m;
+    if (!this.viewport) { this.notify(); return; }
     this.viewport.setTransformMode(m);
     if (this.tool === 'select') this.tool = m === 'rotate' ? 'rotate' : m === 'scale' ? 'scale' : 'move';
     this.updateGizmo();
@@ -892,16 +895,18 @@ export class Manager {
 
   setMode(mode: Mode): void {
     this.mode = mode;
-    if (mode === 'animation') {
-      this.viewport.setInteraction('select');
-      this.viewport.setTransformVisible(true);
-      if (!this.rig.hasRig && this.char.hasCharacter && !this.char.characterRigged) {
-        this.toast("Cliquez sur « Préparer cet objet pour l'animation » pour créer le squelette", 'info');
+    if (this.viewport) {
+      if (mode === 'animation') {
+        this.viewport.setInteraction('select');
+        this.viewport.setTransformVisible(true);
+        if (!this.rig.hasRig && this.char.hasCharacter && !this.char.characterRigged) {
+          this.toast("Cliquez sur « Préparer cet objet pour l'animation » pour créer le squelette", 'info');
+        }
+      } else {
+        this.anim.pause();
+        this.viewport.setInteraction(this.buildTab === 'sculpter' ? 'sculpt' : 'select');
+        this.viewport.setTransformVisible(this.buildTab !== 'sculpter');
       }
-    } else {
-      this.anim.pause();
-      this.viewport.setInteraction(this.buildTab === 'sculpter' ? 'sculpt' : 'select');
-      this.viewport.setTransformVisible(this.buildTab !== 'sculpter');
     }
     this.updateGizmo();
     this.notify();
@@ -909,14 +914,16 @@ export class Manager {
 
   setBuildTab(tab: BuildTab): void {
     this.buildTab = tab;
-    if (tab === 'sculpter') {
-      this.viewport.setInteraction('sculpt');
-      this.viewport.setTransformVisible(false);
-      this.viewport.detachTransform();
-    } else {
-      this.viewport.setInteraction('select');
-      this.viewport.setTransformVisible(true);
-      this.updateGizmo();
+    if (this.viewport) {
+      if (tab === 'sculpter') {
+        this.viewport.setInteraction('sculpt');
+        this.viewport.setTransformVisible(false);
+        this.viewport.detachTransform();
+      } else {
+        this.viewport.setInteraction('select');
+        this.viewport.setTransformVisible(true);
+        this.updateGizmo();
+      }
     }
     this.updateBrushCursor();
     this.notify();
@@ -925,10 +932,11 @@ export class Manager {
   /* ================= vue ================= */
 
   setView(view: 'front' | 'back' | 'left' | 'right' | 'top' | 'perspective'): void {
-    this.viewport.setView(view);
+    if (this.viewport) this.viewport.setView(view);
   }
 
   focusSelection(): void {
+    if (!this.viewport) return;
     const box = new THREE.Box3();
     let empty = true;
     const ids = this.selectedBone ? [] : this.selection;
@@ -950,34 +958,37 @@ export class Manager {
   }
 
   toggleGrid(): void {
+    if (!this.viewport) return;
     this.viewport.setGridVisible(!this.viewport.grid.visible);
     this.notify();
   }
 
   toggleAxes(): void {
+    if (!this.viewport) return;
     this.viewport.setAxesVisible(!this.viewport.axes.visible);
     this.notify();
   }
 
-  get gridVisible(): boolean { return this.viewport.grid.visible; }
-  get axesVisible(): boolean { return this.viewport.axes.visible; }
+  get gridVisible(): boolean { return this.viewport ? this.viewport.grid.visible : true; }
+  get axesVisible(): boolean { return this.viewport ? this.viewport.axes.visible : true; }
 
   setShading(mode: ShadingMode): void {
     this.threeShading = mode;
-    this.viewport.setShading(mode);
+    if (this.viewport) this.viewport.setShading(mode);
     this.notify();
   }
 
   get shading(): ShadingMode { return this.threeShading; }
 
   setPerformanceMode(on: boolean): void {
-    this.viewport.setPerformanceMode(on);
+    if (this.viewport) this.viewport.setPerformanceMode(on);
     this.notify();
   }
 
-  get performanceMode(): boolean { return this.viewport.performanceMode; }
+  get performanceMode(): boolean { return this.viewport ? this.viewport.performanceMode : false; }
 
   cameraState(): CameraState {
+    if (!this.viewport) return { position: [3.5, 2.8, 4.2], target: [0, 0.5, 0] };
     return {
       position: this.viewport.camera.position.toArray() as [number, number, number],
       target: this.viewport.orbit.target.toArray() as [number, number, number]

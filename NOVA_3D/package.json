@@ -13,7 +13,7 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "start": "electron .",
-    "test": "tsx tests/run.ts",
+    "test": "tsx tests/run.ts && tsx tests/ui.tsx && tsx tests/flows.ts",
     "gen-demo": "tsx scripts/gen-demo.ts",
     "gen-icon": "node scripts/gen-icon.cjs",
     "dist": "npm run build && electron-builder --win"

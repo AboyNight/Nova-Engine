@@ -87,7 +87,9 @@ export function App({ manager }: { manager: Manager }): React.ReactElement | nul
 
       <div className="n-main">
         <aside className="n-left">
-          {mode === 'build' ? <BuildPanel m={manager} /> : <AnimationPanel m={manager} />}
+          {ready ? (mode === 'build' ? <BuildPanel m={manager} /> : <AnimationPanel m={manager} />) : (
+            <div style={{ padding: 16, color: '#8a92a6' }}>Initialisation du moteur 3D…</div>
+          )}
         </aside>
 
         <main className="n-viewport-wrap">
@@ -120,7 +122,7 @@ export function App({ manager }: { manager: Manager }): React.ReactElement | nul
 
       {mode === 'animation' ? (
         <div className="n-bottom-timeline">
-          <Timeline m={manager} />
+          {ready && <Timeline m={manager} />}
         </div>
       ) : (
         <footer className="n-statusbar">
