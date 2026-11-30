@@ -1,6 +1,27 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, protocol, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { pathToFileURL } = require('url');
+
+const DIST = path.join(__dirname, '..', 'dist');
+
+/* Les scripts ES modules sont bloqués en file:// (CORS) : on sert dist/ via
+   un protocole interne nova-app:// pour que l'interface se charge toujours. */
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'nova-app', privileges: { standard: true, secure: true, supportFetchAPI: true } }
+]);
+
+function serveDist(request) {
+  const url = new URL(request.url);
+  let p = decodeURIComponent(url.pathname);
+  if (p === '/' || p === '') p = '/index.html';
+  const file = path.normalize(path.join(DIST, p));
+  if (!file.startsWith(DIST)) return new Response('Interdit', { status: 403 });
+  if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+    return net.fetch(pathToFileURL(file).toString());
+  }
+  return net.fetch(pathToFileURL(path.join(DIST, 'index.html')).toString());
+}
 
 let win = null;
 
@@ -26,13 +47,21 @@ function createWindow() {
     win.loadURL(devUrl);
     win.webContents.openDevTools({ mode: 'detach' });
   } else {
-    win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    win.loadURL('nova-app://local/index.html');
   }
+
+  win.webContents.on('did-fail-load', (_e, code, desc) => {
+    console.error('Échec du chargement de l\'interface :', code, desc);
+  });
+  win.webContents.on('preload-error', (_e, p, err) => {
+    console.error('Erreur de preload :', p, err);
+  });
 
   win.on('closed', () => { win = null; });
 }
 
 app.whenReady().then(() => {
+  protocol.handle('nova-app', serveDist);
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

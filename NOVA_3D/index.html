@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NOVA 3D</title>
+    <script>
+      window.addEventListener('error', function (e) {
+        var d = document.createElement('pre');
+        d.style.cssText = 'position:fixed;inset:auto 10px 10px 10px;z-index:99999;background:#3a1020;color:#ffb0c0;padding:10px;border-radius:6px;font-size:12px;white-space:pre-wrap;';
+        d.textContent = 'Erreur : ' + (e.message || e.error);
+        document.body.appendChild(d);
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
